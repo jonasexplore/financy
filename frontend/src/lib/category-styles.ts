@@ -40,6 +40,25 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 
 export const CATEGORY_ICON_KEYS = Object.keys(CATEGORY_ICONS)
 
+export const CATEGORY_ICON_LABELS: Record<string, string> = {
+  'briefcase-business': 'Trabalho',
+  'car-front': 'Carro',
+  'heart-pulse': 'Saúde',
+  'piggy-bank': 'Investimento',
+  'shopping-cart': 'Compras',
+  ticket: 'Lazer',
+  'tool-case': 'Ferramentas',
+  utensils: 'Alimentação',
+  'paw-print': 'Pets',
+  house: 'Casa',
+  gift: 'Presentes',
+  dumbbell: 'Academia',
+  'book-open': 'Educação',
+  'baggage-claim': 'Viagem',
+  mailbox: 'Correspondência',
+  'receipt-text': 'Contas',
+}
+
 export function getCategoryIcon(icon?: string | null): LucideIcon {
   return (icon && CATEGORY_ICONS[icon]) || Tag
 }
