@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/auth-context'
 import { LoginPage } from '@/pages/auth/login-page'
 import { SignupPage } from '@/pages/auth/signup-page'
 import { DashboardPage } from '@/pages/dashboard-page'
+import { TransactionsPage } from '@/pages/transactions-page'
 
 function FullScreenLoader() {
   return (
@@ -33,6 +34,7 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/transacoes" element={<TransactionsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
