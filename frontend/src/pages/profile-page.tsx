@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { useAuth } from '@/contexts/auth-context'
 import { UPDATE_PROFILE_MUTATION } from '@/graphql/auth'
 import { getErrorMessage } from '@/lib/apollo'
+import type { User } from '@/types'
 
 const profileSchema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome'),
@@ -22,9 +23,9 @@ const profileSchema = z.object({
 type ProfileForm = z.infer<typeof profileSchema>
 
 export function ProfilePage() {
-  const { user, signOut } = useAuth()
+  const { user, signOut, updateUser } = useAuth()
   const navigate = useNavigate()
-  const [updateProfile] = useMutation(UPDATE_PROFILE_MUTATION)
+  const [updateProfile] = useMutation<{ updateProfile: User }>(UPDATE_PROFILE_MUTATION)
 
   const {
     register,
@@ -42,7 +43,8 @@ export function ProfilePage() {
 
   async function onSubmit(data: ProfileForm) {
     try {
-      await updateProfile({ variables: { data } })
+      const result = await updateProfile({ variables: { data } })
+      if (result.data) updateUser(result.data.updateProfile)
       toast.success('Perfil atualizado!')
     } catch (error) {
       toast.error(getErrorMessage(error))

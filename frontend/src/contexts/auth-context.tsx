@@ -1,4 +1,4 @@
-import { useApolloClient, useMutation, useQuery } from '@apollo/client'
+import { useApolloClient, useMutation } from '@apollo/client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION } from '@/graphql/auth'
 import { AUTH_EXPIRED_EVENT } from '@/lib/apollo'
@@ -17,52 +17,72 @@ interface AuthContextValue {
   signIn: (data: { email: string; password: string; remember: boolean }) => Promise<void>
   signUp: (data: { name: string; email: string; password: string }) => Promise<void>
   signOut: () => Promise<void>
+  updateUser: (user: User) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useApolloClient()
-  const [token, setToken] = useState(() => authStorage.getToken())
-
-  const { data, loading } = useQuery<{ me: User }>(ME_QUERY, {
-    skip: !token,
-    fetchPolicy: 'cache-first',
-  })
+  const [user, setUser] = useState<User | null>(null)
+  // Se já existe um token salvo, buscamos o usuário antes de liberar a aplicação
+  const [isLoading, setIsLoading] = useState(() => !!authStorage.getToken())
 
   const [login] = useMutation<{ login: AuthPayload }>(LOGIN_MUTATION)
   const [register] = useMutation<{ register: AuthPayload }>(REGISTER_MUTATION)
 
-  const storeSession = useCallback(
-    (payload: AuthPayload, remember: boolean) => {
+  const signOut = useCallback(async () => {
+    authStorage.clear()
+    setUser(null)
+    await client.clearStore()
+  }, [client])
+
+  const startSession = useCallback(
+    async (payload: AuthPayload, remember: boolean) => {
+      // Garante que nada em cache de uma sessão anterior apareça para o novo usuário
+      await client.clearStore()
       authStorage.setToken(payload.token, remember)
-      client.writeQuery({ query: ME_QUERY, data: { me: payload.user } })
-      setToken(payload.token)
+      setUser(payload.user)
     },
     [client],
   )
 
+  useEffect(() => {
+    if (!authStorage.getToken()) return
+
+    let active = true
+    client
+      .query<{ me: User }>({ query: ME_QUERY, fetchPolicy: 'network-only' })
+      .then(({ data }) => {
+        if (active) setUser(data.me)
+      })
+      .catch(() => {
+        if (active) void signOut()
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [client, signOut])
+
   const signIn = useCallback<AuthContextValue['signIn']>(
     async ({ email, password, remember }) => {
       const result = await login({ variables: { data: { email, password } } })
-      if (result.data) storeSession(result.data.login, remember)
+      if (result.data) await startSession(result.data.login, remember)
     },
-    [login, storeSession],
+    [login, startSession],
   )
 
   const signUp = useCallback<AuthContextValue['signUp']>(
     async (input) => {
       const result = await register({ variables: { data: input } })
-      if (result.data) storeSession(result.data.register, true)
+      if (result.data) await startSession(result.data.register, true)
     },
-    [register, storeSession],
+    [register, startSession],
   )
-
-  const signOut = useCallback(async () => {
-    authStorage.clear()
-    setToken(null)
-    await client.clearStore()
-  }, [client])
 
   useEffect(() => {
     const handleExpired = () => void signOut()
@@ -70,18 +90,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpired)
   }, [signOut])
 
-  const user = token ? (data?.me ?? null) : null
-
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      isAuthenticated: !!token && !!user,
-      isLoading: !!token && !user && loading,
+      isAuthenticated: !!user,
+      isLoading,
       signIn,
       signUp,
       signOut,
+      updateUser: setUser,
     }),
-    [user, token, loading, signIn, signUp, signOut],
+    [user, isLoading, signIn, signUp, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
