@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppLayout } from '@/components/layout/app-layout'
 import { Spinner } from '@/components/ui/spinner'
 import { useAuth } from '@/contexts/auth-context'
 import { LoginPage } from '@/pages/auth/login-page'
 import { SignupPage } from '@/pages/auth/signup-page'
+import { DashboardPage } from '@/pages/dashboard-page'
 
 function FullScreenLoader() {
   return (
@@ -29,7 +31,9 @@ export function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<p className="p-8">Dashboard</p>} />
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<DashboardPage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
