@@ -7,6 +7,7 @@ import { SignupPage } from '@/pages/auth/signup-page'
 import { DashboardPage } from '@/pages/dashboard-page'
 import { TransactionsPage } from '@/pages/transactions-page'
 import { CategoriesPage } from '@/pages/categories-page'
+import { ProfilePage } from '@/pages/profile-page'
 
 function FullScreenLoader() {
   return (
@@ -37,6 +38,7 @@ export function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/transacoes" element={<TransactionsPage />} />
         <Route path="/categorias" element={<CategoriesPage />} />
+        <Route path="/perfil" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
