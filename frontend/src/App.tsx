@@ -1,0 +1,36 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { Spinner } from '@/components/ui/spinner'
+import { useAuth } from '@/contexts/auth-context'
+import { LoginPage } from '@/pages/auth/login-page'
+import { SignupPage } from '@/pages/auth/signup-page'
+
+function FullScreenLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <Spinner className="size-8" />
+    </div>
+  )
+}
+
+export function App() {
+  const { isAuthenticated, isLoading } = useAuth()
+
+  if (isLoading) return <FullScreenLoader />
+
+  if (!isAuthenticated) {
+    return (
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/cadastro" element={<SignupPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    )
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<p className="p-8">Dashboard</p>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}

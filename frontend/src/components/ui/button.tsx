@@ -16,24 +16,22 @@ const sizes: Record<Size, string> = {
   icon: 'size-8 rounded-lg',
 }
 
+export function buttonVariants({ variant = 'primary', size = 'md' }: { variant?: Variant; size?: Size } = {}) {
+  return cn(
+    'inline-flex shrink-0 items-center justify-center gap-2 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-base/40 disabled:cursor-not-allowed [&_svg]:size-4 [&_svg]:shrink-0',
+    variants[variant],
+    variant !== 'link' && sizes[size],
+  )
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
   size?: Size
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-base/40 disabled:cursor-not-allowed [&_svg]:size-4 [&_svg]:shrink-0',
-        variants[variant],
-        variant !== 'link' && sizes[size],
-        className,
-      )}
-      {...props}
-    />
+  ({ className, variant, size, type = 'button', ...props }, ref) => (
+    <button ref={ref} type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />
   ),
 )
 Button.displayName = 'Button'
