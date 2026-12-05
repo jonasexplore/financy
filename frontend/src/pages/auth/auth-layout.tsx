@@ -11,7 +11,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <main className="flex min-h-screen flex-col items-center px-4 py-12">
-      <Logo className="mb-8" />
+      <Logo className="mb-8 h-8" />
       <Card className="w-full max-w-md p-8">
         <header className="mb-8 text-center">
           <h1 className="text-xl font-bold text-gray-800">{title}</h1>
